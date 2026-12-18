@@ -1,162 +1,44 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101522">
-<title>تحليل المحادثة | Chat Insight</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>VoiceShift AI | استوديو تغيير الصوت</title>
 <style>
-:root{color-scheme:dark;--bg:#0c111b;--panel:#151e2d;--panel2:#1b2738;--text:#edf3ff;--muted:#9eacc2;--line:#2b3a50;--accent:#79a7ff;--green:#62d6a5;--yellow:#f2c66d;--red:#ff8c8c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2a43 0,#0c111b 48%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text);min-height:100vh}
-main{width:min(980px,100%);margin:auto;padding:26px 16px 60px}.hero{margin-bottom:20px}.tag{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.4px}.hero h1{font-size:clamp(27px,6vw,40px);margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.8}.card{background:rgba(21,30,45,.95);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
-label{display:block;font-weight:700;margin-bottom:9px}textarea{width:100%;min-height:230px;resize:vertical;background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.9 Tahoma,sans-serif;outline:none}textarea:focus{border-color:var(--accent)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}button,select{border:0;border-radius:11px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:#081326}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}select{background:#0c1421;color:var(--text);border:1px solid var(--line);max-width:100%}.hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:9px}
-.results{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.metric{background:#101927;border:1px solid var(--line);padding:14px;border-radius:13px}.metric b{display:block;font-size:19px;margin:7px 0}.metric small{color:var(--muted);line-height:1.6}.section-title{font-size:19px;margin:0 0 12px}.pill{display:inline-block;background:#263951;color:#cfe0ff;border-radius:30px;padding:5px 10px;font-size:12px;margin:3px}.box{background:#101927;border:1px solid var(--line);border-radius:12px;padding:13px;line-height:1.9;margin:8px 0}.warning{border-right:3px solid var(--yellow);padding:10px 12px;background:#302a1d;color:#f5e5bd;border-radius:8px;line-height:1.8;font-size:13px}.good{border-right:3px solid var(--green)}.caution{border-right:3px solid var(--yellow)}.bar{height:7px;background:#263449;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--accent)}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}.subhead{color:var(--accent);font-weight:800;margin:16px 0 8px}.speaker-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.speaker-row b{min-width:90px}.small{font-size:12px;color:var(--muted)}
+:root{color-scheme:dark;--bg:#0b1020;--card:#141d31;--line:#293754;--text:#eef3ff;--muted:#9eacc8;--blue:#8bb5ff;--cyan:#69e0d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#233a66 0,transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+main{width:min(760px,100%);padding:28px 16px 55px;margin:auto}.brand{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:1px}.hero h1{font-size:clamp(30px,7vw,44px);margin:10px 0}.hero p,.muted{color:var(--muted);line-height:1.8}.card{background:rgba(20,29,49,.94);border:1px solid var(--line);border-radius:20px;padding:19px;margin:16px 0;box-shadow:0 14px 45px #0003}
+h2{font-size:19px;margin:0 0 14px}.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.voice{background:#0e1729;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:right;color:var(--text);cursor:pointer}.voice.active{border-color:var(--blue);background:#1b2c49;box-shadow:0 0 0 1px var(--blue) inset}.voice b{display:block;margin-bottom:5px}.voice small{color:var(--muted)}button{border:0;border-radius:12px;padding:13px 17px;font-size:15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(110deg,#8bb5ff,#69e0d0);color:#071426}.secondary{background:#202d46;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.record{width:100%;min-height:58px;font-size:17px}.record.on{background:#71394b;color:white}.status{background:#0e1729;border-radius:12px;padding:12px;margin-top:12px;color:var(--muted);line-height:1.7}.timer{font-variant-numeric:tabular-nums;font-size:28px;font-weight:800;text-align:center;margin:13px}.audio{width:100%;margin-top:12px}.file{display:block;width:100%;padding:13px;border:1px dashed #52698d;border-radius:12px;background:#0e1729;color:var(--muted)}.notice{border-right:3px solid #e9bd69;background:#332b1c;color:#f5e4bd;padding:12px;border-radius:9px;line-height:1.8;font-size:13px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(max-width:430px){.voices{grid-template-columns:1fr 1fr}.card{padding:15px}}
 </style>
 </head>
-<body>
-<main>
-<header class="hero">
-<div class="tag">CHAT INSIGHT · BETA 2</div>
-<h1>افهم سياق المحادثة، مش رسالة واحدة</h1>
-<p>تحليل محلي للمشاعر الظاهرة في الكلام، وتغيّر أسلوب كل متحدث، مع سيناريوهات محتملة للرد القادم.</p>
-</header>
-<section class="card">
-<label for="waFile">استيراد محادثة واتساب</label>
-<input id="waFile" type="file" accept=".txt,text/plain" style="display:block;width:100%;padding:12px;background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:12px">
-<div class="hint">من واتساب: افتح المحادثة ← القائمة ⋮ أو اسم جهة الاتصال ← تصدير الدردشة ← بدون وسائط، ثم اختر ملف TXT هنا. الاستيراد يتم داخل جهازك فقط.</div>
-<div id="importStatus" class="hint" aria-live="polite">لم يتم اختيار ملف بعد.</div>
+<body><main>
+<header class="hero"><div class="brand">VOICESHIFT AI · FIRST BUILD</div><h1>غيّر صوتك بطريقتك.</h1><p>سجّل كلامك أو اختر ملفًا صوتيًا، حدّد نوع الصوت، وبعد تجهيز التحويل تقدر تسمع النتيجة وتشاركها على واتساب.</p></header>
+<section class="card"><h2>① اختار طابع الصوت</h2><div class="voices" id="voices">
+<button class="voice active" data-voice="warm"><b>🎙️ صوت دافئ</b><small>هادئ وطبيعي</small></button>
+<button class="voice" data-voice="deep"><b>🗣️ صوت عميق</b><small>نبرة منخفضة</small></button>
+<button class="voice" data-voice="bright"><b>✨ صوت مشرق</b><small>واضح وحيوي</small></button>
+<button class="voice" data-voice="robot"><b>🤖 صوت آلي</b><small>طابع خيالي</small></button>
+</div><p class="muted" style="font-size:12px">دي اختيارات مبدئية لستايلات صوت عامة، مش تقليد لصوت شخص حقيقي بعينه.</p></section>
+<section class="card"><h2>② سجّل صوتك</h2><button class="primary record" id="record">● ابدأ التسجيل</button><div class="timer" id="timer">00:00</div><div class="status" id="status" aria-live="polite">اسمح للمتصفح باستخدام الميكروفون لما يطلب منك.</div><audio id="player" class="audio" controls hidden></audio>
+<div class="actions"><button class="secondary" id="stop" disabled>إيقاف التسجيل</button><button class="secondary" id="reset" disabled>إعادة التسجيل</button></div>
 </section>
-<section class="card">
-<label for="chat">أو الصق المحادثة هنا</label>
-<textarea id="chat" placeholder="أنا: عامل إيه؟&#10;سارة: الحمد لله، بس يومي كان طويل&#10;أنا: حابب تحكي؟&#10;سارة: ممكن بعدين، محتاجة أرتاح شوية"></textarea>
-<div class="row">
-<button class="primary" id="analyze">حلّل المحادثة كاملة</button>
-<button class="secondary" id="sample">جرّب مثال</button>
-<button class="secondary" id="clear">مسح</button>
-</div>
-<div class="hint">اكتب كل رسالة في سطر، ويفضّل اسم المتحدث قبل النقطتين. مثال: «أنا:» و«سارة:». النص لا يغادر جهازك ولا يتم إرساله لأي خادم.</div>
-</section>
-<section class="results" id="results">
-<div class="card"><h2 class="section-title">الصورة العامة</h2><div class="grid" id="overview"></div></div>
-<div class="card"><h2 class="section-title">تحليل كل متحدث</h2><div id="people"></div></div>
-<div class="card"><h2 class="section-title">المشاعر والنبرة عبر المحادثة</h2><div id="emotions"></div></div>
-<div class="card"><h2 class="section-title">تطور أسلوب التواصل</h2><div id="behavior"></div></div>
-<div class="card"><h2 class="section-title">ماذا قد يحدث في الرسالة القادمة؟</h2><div id="prediction"></div></div>
-<div class="card"><h2 class="section-title">إشارات تستحق الانتباه</h2><div id="signals"></div></div>
-<div class="warning">تنبيه مهم: النتائج مؤشرات لغوية تقريبية وليست قراءة للأفكار أو تشخيصاً للمشاعر أو كاشفاً للكذب. نفس العبارة قد يتغير معناها حسب الموقف والسخرية وطبيعة العلاقة. لا يمكن معرفة نية شخص أو ضمان رسالته القادمة من النص وحده.</div>
-</section>
-<div class="footer">الخصوصية أولاً · التحليل يتم داخل المتصفح</div>
+<section class="card"><h2>أو ارفع تسجيل موجود</h2><input class="file" type="file" id="audioFile" accept="audio/*"><p class="muted" style="font-size:12px">جرّب ملفًا صوتيًا بصيغة يدعمها جهازك.</p></section>
+<section class="card"><h2>③ التحويل والمشاركة</h2><div class="notice" id="engineNotice">نسخة البداية جاهزة للتسجيل والاستماع والمشاركة. محرك تحويل الصوت بالذكاء الاصطناعي لم يتم توصيله بعد، لذلك لن ندّعي أن الصوت اتغيّر قبل إضافة المحرك الحقيقي.</div><div class="actions"><button class="primary" id="convert" disabled>تحويل الصوت بالـ AI</button><button class="secondary" id="share" disabled>مشاركة الصوت على واتساب</button><button class="secondary" id="download" disabled>حفظ الملف</button></div><p class="muted" style="font-size:12px">بعد توصيل محرك التحويل، الزر الأول هيحوّل التسجيل للطابع المختار. حاليًا تقدر تختبر التسجيل والمشاركة فقط.</p></section>
+<div class="footer">معالجة التسجيل محليًا في هذه النسخة · لا ترفع تسجيلاتك لأي خادم</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const sample=`أنا: كنت عايز أسألك في حاجة
-سارة: قولي
-أنا: حاسس إنك متغيرة معايا اليومين دول
-سارة: لا خالص، أنا بس مضغوطة شوية
-أنا: متأكدة؟ حاسس إن ردودك بقت أقصر
-سارة: ممكن، بس والله مش قصدي أتجاهلك
-أنا: طب تحبي نتكلم؟
-سارة: آه، بس مش دلوقتي. محتاجة أرتاح وبعدها أكلمك`;
-const lex={
- positive:["مبسوط","فرحان","سعيد","حلو","جميل","بحب","وحشتني","تمام","شكرا","شكرًا","رائع","ممتاز","اطمن","مطمئن","مرتاح","متحمس","😊","😂","❤️","❤"],
- sadness:["زعلان","متضايق","مخنوق","تعبان","حزين","وحيد","مكسور","مش قادر","وحش","سيئ","بعيط","😭","😔","😢"],
- anger:["غضبان","متنرفز","عصبي","استفز","سيبني","كفاية","بلاش","مش عايز","اخرس","اسكت","مستفز","🙄"],
- anxiety:["قلقان","خايف","متوتر","قلق","متأكد","مش مطمن","محتار","مضغوط","ضغط","مرعوب"],
- affection:["بحبك","وحشتني","يا حبيبي","يا قلبي","عمري","مشتاق","بحب","❤️","😘"],
- distancing:["مش مهم","عادي","بعدين","مش فاضي","مشغول","مش عايز أتكلم","سيبها","زي ما تحب","مش دلوقتي","بعدها"],
- certainty:["أكيد","طبعاً","طبعًا","بالتأكيد","مستحيل","دايماً","دائماً","أبداً","أبدًا"],
- uncertainty:["يمكن","ممكن","مش عارف","تقريباً","تقريبًا","غالباً","غالبًا","مش متأكد","احتمال"]
-};
-const norm=s=>s.toLowerCase().replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْـ]/g,"").trim();
-function parseChat(raw){
- return raw.split(/\n+/).map((line,i)=>{const t=line.trim();if(!t)return null;const m=t.match(/^([^:：]{1,35})\s*[:：]\s*(.+)$/);return {speaker:m?m[1].trim():"غير محدد",text:m?m[2].trim():t,index:i};}).filter(Boolean);
-}
-function hits(text,words){const s=norm(text);return words.filter(w=>s.includes(norm(w)));}
-function count(text,words){return hits(text,words).length;}
-function negated(text,word){const s=norm(text),w=norm(word),i=s.indexOf(w);if(i<0)return false;const before=s.slice(Math.max(0,i-13),i);return /(مش|مو|ما|مب|مشش|ليس|لن)\s*$/.test(before);}
-function emotionProfile(messages){
- const text=messages.map(m=>m.text).join(" ");
- const categories=[["إيجابية",lex.positive],["حزن",lex.sadness],["غضب",lex.anger],["قلق أو ضغط",lex.anxiety],["ودّ أو مودة",lex.affection]];
- const scores=categories.map(([name,words])=>({name,words:words.filter(w=>!negated(text,w)&&norm(text).includes(norm(w))).length,matched:hits(text,words).filter(w=>!negated(text,w))}));
- scores.sort((a,b)=>b.words-a.words);
- return {scores,top:scores[0]?.words?scores[0].name:"غير واضحة"};
-}
-function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0;}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderBox(s,cls=""){return '<div class="box '+cls+'">'+s+'</div>';}
-function analyze(){
- const msgs=parseChat($("chat").value);
- if(msgs.length<2){alert("اكتب رسالتين على الأقل عشان نحلل التفاعل.");return;}
- const names=[...new Set(msgs.map(m=>m.speaker))], last=msgs[msgs.length-1], recent=msgs.slice(-Math.min(8,msgs.length));
- const profiles=names.map(name=>{const own=msgs.filter(m=>m.speaker===name),early=own.filter(m=>m.index<Math.ceil(msgs.length/2)),late=own.filter(m=>m.index>=Math.ceil(msgs.length/2));const e=emotionProfile(own);return {name,own,early,late,e,mean:avg(own.map(m=>m.text.length)),change:early.length&&late.length?Math.round((avg(late.map(m=>m.text.length))-avg(early.map(m=>m.text.length)))/Math.max(1,avg(early.map(m=>m.text.length)))*100):null};});
- const lastProfile=profiles.find(p=>p.name===last.speaker), recentProfile=emotionProfile(recent);
- const named=msgs.filter(m=>m.speaker!=="غير محدد").length;
- $("overview").innerHTML=
- '<div class="metric"><small>حجم المحادثة</small><b>'+msgs.length+' رسالة</b><small>'+names.length+' متحدث</small></div>'+
- '<div class="metric"><small>آخر متحدث</small><b>'+esc(last.speaker)+'</b><small>آخر رسالة: '+esc(last.text.slice(0,65))+(last.text.length>65?"…":"")+'</small></div>'+
- '<div class="metric"><small>النبرة الأبرز مؤخراً</small><b>'+recentProfile.top+'</b><small>مستنتجة من إشارات الكلمات في آخر الرسائل</small></div>'+
- '<div class="metric"><small>وضوح أسماء المتحدثين</small><b>'+Math.round(named/msgs.length*100)+'%</b><small>كلما عُرفت هوية المتحدث تحسنت المقارنة</small></div>';
- $("people").innerHTML=profiles.map(p=>{
-  const trend=p.change===null?"بيانات غير كافية للمقارنة":p.change>25?"الرسائل أطول مؤخراً":p.change< -25?"الرسائل أقصر مؤخراً":"طول الرسائل مستقر تقريباً";
-  return renderBox('<div class="speaker-row"><b>'+esc(p.name)+'</b><span class="pill">'+p.own.length+' رسالة</span><span class="pill">نبرة ظاهرة: '+p.e.top+'</span></div><p class="muted">'+trend+' · متوسط طول الرسالة '+Math.round(p.mean)+' حرف.</p><span class="small">دي ملاحظة على شكل الكتابة فقط، وليست مقياساً للاهتمام أو الصدق.</span>');
- }).join("");
- $("emotions").innerHTML='<p class="muted">الإشارات الظاهرة في آخر '+recent.length+' رسائل:</p>'+recentProfile.scores.map(s=>renderBox('<b>'+s.name+'</b> · '+(s.words?"ظهرت "+s.words+" إشارة لغوية":"لم تظهر إشارة واضحة")+(s.matched.length?' <span class="pill">'+s.matched.slice(0,4).map(esc).join("، ")+'</span>':""))).join("")+'<p class="hint">تم تقليل تأثير بعض الكلمات عندما تسبقها أداة نفي مثل «مش» أو «ما»، لكن فهم النفي والسخرية واللهجات ليس كاملاً.</p>';
- let behavior=[];
- if(profiles.length>=2){const a=profiles[0],b=profiles[1];behavior.push("المحادثة فيها تبادل بين "+esc(a.name)+" و"+esc(b.name)+".");}
- if(lastProfile?.change!==null&&lastProfile?.change!==undefined)behavior.push(lastProfile.change<-25?"رسائل آخر متحدث أقصر من بداياته بشكل ملحوظ.":lastProfile.change>25?"رسائل آخر متحدث أطول من بداياته بشكل ملحوظ.":"طول رسائل آخر متحدث لم يتغير كثيراً.");
- const short=lastProfile?.own.filter(m=>m.text.length<16).length||0;
- if(lastProfile&&short/lastProfile.own.length>=.6)behavior.push("عدد كبير نسبياً من رسائل آخر متحدث قصير.");
- if(recent.some(m=>/(مش دلوقتي|بعدين|بعدها|مشغول|محتاج ارتاح|محتاجه ارتاح)/.test(norm(m.text))))behavior.push("ظهر طلب لتأجيل الحديث أو أخذ مساحة/راحة؛ وقد يكون مرتبطاً بالظروف وليس رفضاً للشخص.");
- if(!behavior.length)behavior.push("المحادثة لا تحتوي على تغيّر واضح يمكن وصفه بثقة.");
- $("behavior").innerHTML=behavior.map(x=>renderBox(x)).join("");
- const txt=norm(last.text), scenarios=[];
- if(/[؟?]/.test(last.text)||/(ليه|ازاي|امتي|فين|هل|ماذا)/.test(txt))scenarios.push(["إجابة أو توضيح","آخر رسالة سؤال، لذلك قد تكون الخطوة التالية إجابة أو شرحاً."]);
- if(/(بعدين|بعدها|مش دلوقتي|مشغول|ارتاح)/.test(txt))scenarios.push(["تأجيل التواصل","قد يقترح المتحدث استكمال الحديث لاحقاً أو بعد أن ينتهي من انشغاله."]);
- if(/(بحبك|وحشتني|شكرا|شكرا|❤️|😊)/.test(txt))scenarios.push(["استمرار النبرة الودية","قد يستمر الرد بنبرة ودية أو تقدير متبادل."]);
- if(/(زعلان|متضايق|غضبان|كفاية|سيبني)/.test(txt))scenarios.push(["تهدئة أو وضع حدود","قد يطلب تهدئة النقاش أو مساحة قبل استكماله."]);
- if(!scenarios.length)scenarios.push(["رد مرتبط بالسياق","قد يرد على آخر نقطة أو يطلب توضيحاً؛ لا توجد قرائن كافية لترجيح سيناريو أدق."]);
- $("prediction").innerHTML='<span class="pill">سيناريوهات وليست تنبؤات مؤكدة</span>'+scenarios.slice(0,2).map(s=>renderBox('<b>'+s[0]+'</b><br>'+s[1])).join("")+'<p class="hint">لا يمكن استنتاج نص الرسالة القادمة حرفياً. التوقع هنا مبني على آخر رسالة فقط، وثقته محدودة.</p>';
- const signals=[];
- if(recent.some(m=>/(مش دلوقتي|بعدين|بعدها|مشغول|مش عايز اتكلم|سيبني)/.test(norm(m.text))))signals.push("تعبيرات عن التأجيل أو الرغبة في مساحة ظهرت في النص.");
- if(recent.some(m=>/(مش متأكد|يمكن|ممكن|مش عارف|احتمال)/.test(norm(m.text))))signals.push("تعبيرات تردد أو عدم يقين ظهرت في النص.");
- if(recent.some(m=>/[!！]{2,}|(كفاية|سيبني|بلاش)/.test(m.text)))signals.push("تعبيرات انفعالية أو حادة؛ يلزم قراءة السياق قبل تفسيرها.");
- if(msgs.length<6)signals.push("المحادثة قصيرة نسبياً، لذلك المقارنة الزمنية والتوقعات محدودة.");
- if(!signals.length)signals.push("لا توجد إشارات تستحق التنبيه وفق القواعد الحالية. هذا لا يعني عدم وجود مشاعر أو مشكلات.");
- $("signals").innerHTML=signals.map(x=>renderBox(x,"caution")).join("");
- $("results").style.display="block";$("results").scrollIntoView({behavior:"smooth",block:"start"});
-}
-function parseWhatsAppExport(raw){
- const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/);
- const start=/^(?:\[([^\]]+)\]|(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?:\s*[APap][Mm])?))\s*(?:-\s*)?(.*)$/;
- const out=[];let current=null;
- for(const line of lines){
-  const m=line.match(start);
-  if(m){
-   if(current)out.push(current);
-   let body=(m[3]||"").trim();
-   if(/^تم تشفير هذه الدردشة|^Messages and calls are end-to-end encrypted/i.test(body))continue;
-   const sep=body.match(/^([^:：]{1,60})[:：]\s*([\s\S]*)$/);
-   if(sep)current={speaker:sep[1].trim(),text:sep[2].trim()};
-   else current={speaker:"إشعار واتساب",text:body};
-  }else if(current&&line.trim()){current.text+="\n"+line.trim();}
- }
- if(current)out.push(current);
- return out.filter(x=>x.text&&!/^(?:<Media omitted>|\(file attached\)|تم حذف هذه الرسالة|This message was deleted)$/i.test(x.text.trim())).map(x=>x.speaker+": "+x.text);
-}
-$("waFile").addEventListener("change",async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;
- if(!file.name.toLowerCase().endsWith(".txt")){$("importStatus").textContent="اختار ملف TXT صادر من واتساب.";return;}
- try{
-  const raw=await file.text();const rows=parseWhatsAppExport(raw);
-  if(rows.length<2){$("importStatus").textContent="لم أتعرف على رسائل كافية. صدّر الدردشة بصيغة TXT ومن غير وسائط.";return;}
-  $("chat").value=rows.join("\n");
-  $("importStatus").textContent="تم استيراد "+rows.length+" رسالة من الملف: "+file.name+". راجع أسماء المتحدثين ثم اضغط «حلّل المحادثة كاملة».";
-  $("results").style.display="none";
- }catch(err){$("importStatus").textContent="تعذر قراءة الملف. جرّب تصدير الدردشة مرة أخرى.";}
-});
-$("analyze").addEventListener("click",analyze);
-$("sample").addEventListener("click",()=>{$("chat").value=sample;analyze();});
-$("clear").addEventListener("click",()=>{$("chat").value="";$("results").style.display="none";});
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let stream=null,recorder=null,chunks=[],blob=null,url=null,seconds=0,tick=null,selectedVoice="warm";
+const voiceNames={warm:"صوت دافئ",deep:"صوت عميق",bright:"صوت مشرق",robot:"صوت آلي"};
+function status(t){$("status").textContent=t}
+function setAudio(b,name){blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("player").src=url;$("player").hidden=false;$("share").disabled=false;$("download").disabled=false;status("التسجيل جاهز للاستماع والمشاركة. الصوت المختار: "+voiceNames[selectedVoice]+".")}
+function time(){seconds++;$("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+$("voices").addEventListener("click",e=>{const b=e.target.closest("[data-voice]");if(!b)return;document.querySelectorAll(".voice").forEach(x=>x.classList.remove("active"));b.classList.add("active");selectedVoice=b.dataset.voice;});
+$("record").onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status("المتصفح لا يدعم التسجيل هنا. جرّب Safari حديثًا أو ارفع ملفًا صوتيًا.");return;}stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];let options={};if(MediaRecorder.isTypeSupported("audio/mp4"))options.mimeType="audio/mp4";else if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))options.mimeType="audio/webm;codecs=opus";recorder=new MediaRecorder(stream,options);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||"audio/webm";setAudio(new Blob(chunks,{type}),"recording");stream?.getTracks().forEach(t=>t.stop());};recorder.start();seconds=0;$("timer").textContent="00:00";tick=setInterval(time,1000);$("record").disabled=true;$("record").classList.add("on");$("record").textContent="● جاري التسجيل";$("stop").disabled=false;$("reset").disabled=true;status("التسجيل شغّال. اتكلم بشكل طبيعي، واضغط إيقاف لما تخلص.");}catch(e){status("مش قادر أوصل للميكروفون. راجع إذن الميكروفون في إعدادات المتصفح.");}};
+$("stop").onclick=()=>{if(recorder&&recorder.state!=="inactive"){recorder.stop();clearInterval(tick);$("record").disabled=false;$("record").classList.remove("on");$("record").textContent="● ابدأ التسجيل";$("stop").disabled=true;$("reset").disabled=false;}};
+$("reset").onclick=()=>{blob=null;if(url)URL.revokeObjectURL(url);url=null;$("player").removeAttribute("src");$("player").hidden=true;$("share").disabled=true;$("download").disabled=true;$("reset").disabled=true;$("timer").textContent="00:00";seconds=0;status("اتمسح التسجيل. تقدر تسجّل من جديد.");};
+$("audioFile").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("audio/")){status("اختار ملف صوتي صالح.");return;}setAudio(f,f.name);$("reset").disabled=false;};
+$("download").onclick=()=>{if(!blob)return;const ext=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm";const a=document.createElement("a");a.href=url;a.download="voiceshift-recording."+ext;a.click();};
+$("share").onclick=async()=>{if(!blob)return;const ext=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm";const file=new File([blob],"voiceshift-audio."+ext,{type:blob.type});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"تسجيل صوتي"});status("اختار واتساب من قائمة المشاركة لو ظاهر عندك.");}else{status("المشاركة المباشرة للملفات مش مدعومة هنا. اضغط «حفظ الملف»، وبعدها أرفقه في واتساب.");}}catch(e){if(e.name!=="AbortError")status("تعذرت المشاركة. احفظ الملف وشاركه من واتساب.");}};
+$("convert").onclick=()=>status("محرك تحويل الصوت لم يتم توصيله بعد.");
+</script></body></html>
