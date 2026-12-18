@@ -126,8 +126,8 @@ function analyze(){
  $("results").style.display="block";$("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function parseWhatsAppExport(raw){
- const lines=raw.replace(/^\\uFEFF/,"").split(/\\r?\\n/);
- const start=/^(?:\\[([^\\]]+)\\]|(\\d{1,4}[\\/.-]\\d{1,2}[\\/.-]\\d{1,4},?\\s+\\d{1,2}:\\d{2}(?:\\s*[APap][Mm])?))\\s*(?:-\\s*)?(.*)$/;
+ const lines=raw.replace(/^\uFEFF/,"").split(/\r?\n/);
+ const start=/^(?:\[([^\]]+)\]|(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?:\s*[APap][Mm])?))\s*(?:-\s*)?(.*)$/;
  const out=[];let current=null;
  for(const line of lines){
   const m=line.match(start);
@@ -135,13 +135,13 @@ function parseWhatsAppExport(raw){
    if(current)out.push(current);
    let body=(m[3]||"").trim();
    if(/^تم تشفير هذه الدردشة|^Messages and calls are end-to-end encrypted/i.test(body))continue;
-   const sep=body.match(/^([^:：]{1,60})[:：]\\s*([\\s\\S]*)$/);
+   const sep=body.match(/^([^:：]{1,60})[:：]\s*([\s\S]*)$/);
    if(sep)current={speaker:sep[1].trim(),text:sep[2].trim()};
    else current={speaker:"إشعار واتساب",text:body};
-  }else if(current&&line.trim()){current.text+="\\n"+line.trim();}
+  }else if(current&&line.trim()){current.text+="\n"+line.trim();}
  }
  if(current)out.push(current);
- return out.filter(x=>x.text&&!/^(?:<Media omitted>|\\(file attached\\)|تم حذف هذه الرسالة|This message was deleted)$/i.test(x.text.trim())).map(x=>x.speaker+": "+x.text);
+ return out.filter(x=>x.text&&!/^(?:<Media omitted>|\(file attached\)|تم حذف هذه الرسالة|This message was deleted)$/i.test(x.text.trim())).map(x=>x.speaker+": "+x.text);
 }
 $("waFile").addEventListener("change",async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -149,7 +149,7 @@ $("waFile").addEventListener("change",async e=>{
  try{
   const raw=await file.text();const rows=parseWhatsAppExport(raw);
   if(rows.length<2){$("importStatus").textContent="لم أتعرف على رسائل كافية. صدّر الدردشة بصيغة TXT ومن غير وسائط.";return;}
-  $("chat").value=rows.join("\\n");
+  $("chat").value=rows.join("\n");
   $("importStatus").textContent="تم استيراد "+rows.length+" رسالة من الملف: "+file.name+". راجع أسماء المتحدثين ثم اضغط «حلّل المحادثة كاملة».";
   $("results").style.display="none";
  }catch(err){$("importStatus").textContent="تعذر قراءة الملف. جرّب تصدير الدردشة مرة أخرى.";}
