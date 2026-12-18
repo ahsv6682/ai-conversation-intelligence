@@ -2,40 +2,34 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مولّد حسابات تجريبية</title>
+<title>مساعد إنشاء حساب إنستجرام</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:22px;background:#0b1020;color:#eef2ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:900px;margin:auto}.card{background:#151d33;border:1px solid #293653;border-radius:18px;padding:20px;margin:16px 0}h1{margin-bottom:6px}p,.muted{color:#aab6d0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;color:#cbd5e1}input,select,button{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid #3b4b6d;background:#0e1629;color:#fff;margin-top:6px}button{background:#6578f5;border:0;font-weight:700;cursor:pointer}.secondary{background:#263653}.danger{background:#a83d55}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{width:auto}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:11px;border-bottom:1px solid #293653}.tablebox{overflow:auto}.notice{border-right:4px solid #6578f5;padding:10px 14px;background:#101a30;border-radius:8px}@media(max-width:600px){body{padding:12px}}
-</style></head>
-<body><main class="wrap">
-<h1>مولّد الحسابات التجريبية</h1>
-<p>أنشئ دفعة من بيانات وهمية لاختبار تطبيقك أو قاعدة بياناتك.</p>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#0b1020;color:#eef2ff;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:#151d33;border:1px solid #293653;border-radius:18px;padding:20px;margin:16px 0}h1{font-size:25px}.muted{color:#aab6d0;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{display:block;color:#cbd5e1;margin:10px 0}input{display:block;width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #3b4b6d;background:#0e1629;color:white;margin-top:6px}button,.link{display:inline-block;font:inherit;padding:12px 16px;border:0;border-radius:10px;background:#6578f5;color:white;font-weight:700;text-decoration:none;cursor:pointer;margin:5px 4px 5px 0}.secondary{background:#263653}.notice{border-right:4px solid #6578f5;padding:12px;background:#101a30;border-radius:8px;line-height:1.7}.step{padding:12px;border-bottom:1px solid #293653}.step:last-child{border:0}.pass{direction:ltr;text-align:left}
+</style></head><body><main class="wrap">
+<h1>مساعد إنشاء حساب إنستجرام</h1>
+<p class="muted">مساعد لحساب واحد: يجهّز اقتراحات البيانات ويفتح صفحة التسجيل الرسمية. لا ينشئ الحساب نيابةً عنك ولا يتجاوز كود التحقق أو اختبارات الأمان.</p>
 <div class="card">
-<div class="notice">هذه بيانات اختبار محلية فقط، وليست حسابات إنستجرام حقيقية ولا يتم تسجيلها في أي خدمة خارجية.</div>
-<h2>توليد دفعة</h2>
+<div class="notice">استخدم بريدًا إلكترونيًا تملكه ويمكنك استقبال رسائل التحقق عليه. لا تدخل كلمة مرور بريدك هنا، ولا تشارك رمز التحقق مع أي شخص.</div>
 <div class="grid">
-<label>عدد الحسابات (1–500)<input id="amount" type="number" min="1" max="500" value="25"></label>
-<label>بادئة اسم المستخدم<input id="prefix" maxlength="16" value="test_user"></label>
-<label>نطاق البريد التجريبي<select id="domain"><option value="example.test">example.test</option><option value="mail.test">mail.test</option></select></label>
+<label>الاسم الظاهر<input id="name" autocomplete="name" placeholder="اسمك"></label>
+<label>اسم المستخدم المقترح<input id="username" autocomplete="off" placeholder="username"></label>
+<label>بريدك الإلكتروني<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
 </div>
-<div class="actions"><button id="generate">إنشاء الحسابات التجريبية</button><button class="secondary" id="csv">تصدير CSV</button><button class="secondary" id="json">تصدير JSON</button><button class="danger" id="clear">مسح الكل</button></div>
-<p id="count" class="muted">0 حساب تجريبي</p>
+<button id="suggest" class="secondary">اقترح اسم مستخدم</button>
+<button id="copy">نسخ البيانات</button>
+<a class="link" href="https://www.instagram.com/accounts/emailsignup/" target="_blank" rel="noopener">فتح التسجيل الرسمي</a>
+<p id="status" class="muted" aria-live="polite"></p>
 </div>
 <div class="card">
-<div class="grid"><h2>النتائج</h2><label>بحث<input id="search" placeholder="اسم المستخدم أو البريد"></label></div>
-<div class="tablebox"><table><thead><tr><th>#</th><th>اسم المستخدم</th><th>البريد التجريبي</th><th>الاسم الظاهر</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>الخطوات</h2>
+<div class="step">1. اكتب اسمك وبريدك الحقيقي الذي تملكه.</div>
+<div class="step">2. اضغط «فتح التسجيل الرسمي».</div>
+<div class="step">3. استخدم البيانات المقترحة، وأكمل كلمة المرور ورمز التحقق داخل إنستجرام نفسه.</div>
+<div class="step">4. لا تحفظ كلمة المرور في هذه الصفحة؛ استخدم مدير كلمات المرور الآمن على جهازك.</div>
 </div>
-</main>
-<script>
-const KEY='synthetic-test-accounts-v1';let accounts=read();
-function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function save(){localStorage.setItem(KEY,JSON.stringify(accounts));render()}
-function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){const q=document.getElementById('search').value.toLowerCase();const rows=accounts.filter(a=>(a.username+' '+a.email+' '+a.name).toLowerCase().includes(q));document.getElementById('count').textContent=accounts.length+' حساب تجريبي';document.getElementById('rows').innerHTML=rows.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.email)+'</td><td>'+esc(a.name)+'</td><td>تجريبي</td></tr>').join('')||'<tr><td colspan="5">لا توجد بيانات بعد.</td></tr>'}
-function download(name,text,type){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-document.getElementById('generate').onclick=()=>{const n=Number(document.getElementById('amount').value);const prefix=document.getElementById('prefix').value.trim().replace(/[^a-zA-Z0-9_]/g,'')||'test_user';const domain=document.getElementById('domain').value;if(!Number.isInteger(n)||n<1||n>500){alert('اختار عددًا من 1 إلى 500');return}const start=accounts.length+1;for(let i=0;i<n;i++){const k=start+i;accounts.push({id:crypto.randomUUID(),username:prefix+'_'+String(k).padStart(4,'0'),email:prefix+'_'+String(k).padStart(4,'0')+'@'+domain,name:'Test User '+k})}save()};
-document.getElementById('search').oninput=render;
-document.getElementById('clear').onclick=()=>{if(confirm('مسح كل البيانات التجريبية؟')){accounts=[];save()}};
-document.getElementById('csv').onclick=()=>{const head=['username','email','display_name','type'];const lines=[head.join(','),...accounts.map(a=>[a.username,a.email,a.name,'synthetic_test'].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))];download('test-accounts.csv','\uFEFF'+lines.join('\n'),'text/csv;charset=utf-8')};
-document.getElementById('json').onclick=()=>download('test-accounts.json',JSON.stringify(accounts,null,2),'application/json');
-render();
+</main><script>
+const $=id=>document.getElementById(id);
+function makeName(){const a=['blue','bright','calm','daily','little','nova','urban','wild','happy','pixel'];const b=['wave','cloud','star','leaf','spark','frame','story','light','echo','path'];return a[Math.floor(Math.random()*a.length)]+'_'+b[Math.floor(Math.random()*b.length)]+'_'+Math.floor(10+Math.random()*90)}
+$('suggest').onclick=()=>{$('username').value=makeName();$('status').textContent='تم اقتراح اسم مستخدم. تأكد من توفره داخل إنستجرام.'};
+$('copy').onclick=async()=>{const data='الاسم: '+$('name').value+'\nاسم المستخدم المقترح: '+$('username').value+'\nالبريد: '+$('email').value;try{await navigator.clipboard.writeText(data);$('status').textContent='تم نسخ البيانات.'}catch{$('status').textContent='تعذر النسخ تلقائيًا؛ يمكنك تحديد البيانات ونسخها يدويًا.'}};
 </script></body></html>
