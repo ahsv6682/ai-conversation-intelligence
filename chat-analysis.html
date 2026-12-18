@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>قراءة المحادثة</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111b;--panel:#151e2d;--panel2:#1b2738;--text:#edf3ff;--muted:#9eacc2;--line:#2b3a50;--accent:#79a7ff;--green:#62d6a5;--yellow:#f2c66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2a43 0,#0c111b 48%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;color:var(--text);min-height:100vh}
+main{width:min(920px,100%);margin:auto;padding:26px 16px 60px}.hero{margin-bottom:20px}.tag{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.4px}.hero h1{font-size:clamp(27px,6vw,40px);margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.8}.card{background:rgba(21,30,45,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+label{display:block;font-weight:700;margin-bottom:9px}textarea{width:100%;min-height:220px;resize:vertical;background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.9 inherit;outline:none}textarea:focus{border-color:var(--accent)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}button{border:0;border-radius:11px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:#081326}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:9px}
+.results{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.metric{background:#101927;border:1px solid var(--line);padding:14px;border-radius:13px}.metric b{display:block;font-size:19px;margin:7px 0}.metric small{color:var(--muted);line-height:1.6}.section-title{font-size:19px;margin:0 0 12px}.pill{display:inline-block;background:#263951;color:#cfe0ff;border-radius:30px;padding:5px 10px;font-size:12px;margin:3px}.bar{height:7px;background:#263449;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--accent);width:0}.box{background:#101927;border:1px solid var(--line);border-radius:12px;padding:13px;line-height:1.9;margin:8px 0}.warning{border-right:3px solid var(--yellow);padding:10px 12px;background:#302a1d;color:#f5e5bd;border-radius:8px;line-height:1.8;font-size:13px}.empty{color:var(--muted);text-align:center;padding:18px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="tag">CHAT INSIGHT · BETA</div>
+    <h1>اقرأ المحادثة… مش مجرد رسالة</h1>
+    <p>حلّل نبرة الكلام، تغيّر أسلوب الردود، والاحتمالات القادمة بناءً على النص الذي تدخله.</p>
+  </header>
+
+  <section class="card">
+    <label for="chat">الصق المحادثة هنا</label>
+    <textarea id="chat" placeholder="مثال:
+أنا: عامل إيه؟
+هو: تمام الحمد لله
+أنا: حاسس إنك متغير
+هو: لا عادي، بس مشغول شوية"></textarea>
+    <div class="row">
+      <button class="primary" id="analyze">حلّل المحادثة</button>
+      <button class="secondary" id="sample">جرّب مثال</button>
+      <button class="secondary" id="clear">مسح</button>
+    </div>
+    <div class="hint">يفضّل أن تكون كل رسالة في سطر مستقل، مع اسم المتحدث قبل النقطتين مثل: «أنا:» و«هو:». التحليل يتم داخل الصفحة ولا يتم إرسال النص إلى خادم.</div>
+  </section>
+
+  <section class="results" id="results">
+    <div class="card">
+      <h2 class="section-title">الصورة العامة</h2>
+      <div class="grid" id="overview"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">قراءة المشاعر والنبرة</h2>
+      <div id="emotions"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">تغيّر أسلوب التواصل</h2>
+      <div id="behavior"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">الرسالة التالية المحتملة</h2>
+      <div id="prediction"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">مؤشرات تحتاج انتباه</h2>
+      <div id="signals"></div>
+    </div>
+    <div class="warning">مهم: ده تحليل لغوي احتمالي، مش كاشف كذب ولا قراءة أفكار. لا يمكن إثبات الكذب أو معرفة مشاعر شخص بشكل مؤكد من الشات وحده. التوقعات مجرد احتمالات وقد تكون خاطئة.</div>
+  </section>
+  <div class="footer">خصوصيتك أولاً · التحليل محلي داخل المتصفح</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sample = `أنا: كنت عايز أسألك في حاجة
+هو: قول
+أنا: حاسس إنك متغير معايا اليومين دول
+هو: لا خالص، أنا بس مضغوط شوية
+أنا: متأكد؟
+هو: أيوه، متقلقش
+أنا: طب ليه بقيت بترد متأخر؟
+هو: والله مشغول ومش ماسك الموبايل كتير`;
+function parseChat(raw){
+  return raw.split(/\n+/).map((line,i)=>{
+    const t=line.trim(); if(!t)return null;
+    const m=t.match(/^([^:：]{1,35})\s*[:：]\s*(.+)$/);
+    return {speaker:m?m[1].trim():"غير محدد",text:m?m[2].trim():t,index:i};
+  }).filter(Boolean);
+}
+const groups = {
+  positive:["مبسوط","فرحان","سعيد","حلو","جميل","بحب","وحشتني","تمام","شكرا","❤️","😊","😂","رائع","ممتاز","اطمن"],
+  negative:["زعلان","متضايق","مخنوق","تعبان","حزين","مش طايق","كره","وحش","سيئ","بكره","😭","😔","😢"],
+  anger:["غاضب","متنرفز","عصبي","استفز","سيبني","كفاية","بلاش","مش عايز","اخرس","🙄"],
+  anxiety:["قلقان","خايف","متوتر","مش عارف","قلق","متأكد","ليه","إيه اللي","ماذا لو"],
+  affection:["بحبك","وحشتني","يا حبيبي","يا قلبي","عمري","مشتاق","❤️","😘"],
+  avoidance:["مش مهم","عادي","بعدها","بعدين","مش فاضي","مش عايز أتكلم","سيبها","زي ما تحب"],
+  certainty:["أكيد","طبعاً","بالتأكيد","مستحيل","دايماً","أبداً"],
+  uncertainty:["يمكن","ممكن","مش عارف","تقريباً","غالباً","مش متأكد"]
+};
+function countHits(text,words){const s=text.toLowerCase();return words.reduce((n,w)=>n+(s.includes(w.toLowerCase())?1:0),0)}
+function dominantEmotion(text){
+  const scores={إيجابية:countHits(text,groups.positive),حزن:countHits(text,groups.negative),غضب:countHits(text,groups.anger),قلق:countHits(text,groups.anxiety),ودّ:countHits(text,groups.affection)};
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  return sorted[0][1]===0?{name:"غير واضحة",score:0,all:scores}:{name:sorted[0][0],score:sorted[0][1],all:scores};
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function analyze(){
+ const msgs=parseChat($("chat").value);
+ if(msgs.length<2){alert("اكتب رسالتين على الأقل عشان نقدر نقارن أسلوب الكلام.");return}
+ const speakers=[...new Set(msgs.map(m=>m.speaker))];
+ const target=speakers[speakers.length-1];
+ const mine=msgs.filter(m=>m.speaker===target);
+ const allText=msgs.map(m=>m.text).join(" ");
+ const last=msgs.slice(-Math.min(5,msgs.length)).map(m=>m.text).join(" ");
+ const firstHalf=msgs.slice(0,Math.max(1,Math.floor(msgs.length/2))).map(m=>m.text).join(" ");
+ const secondHalf=msgs.slice(Math.floor(msgs.length/2)).map(m=>m.text).join(" ");
+ const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+ const avgLen=avg(mine.map(m=>m.text.length));
+ const oldMine=msgs.slice(0,Math.floor(msgs.length/2)).filter(m=>m.speaker===target);
+ const newMine=msgs.slice(Math.floor(msgs.length/2)).filter(m=>m.speaker===target);
+ const oldAvg=avg(oldMine.map(m=>m.text.length)),newAvg=avg(newMine.map(m=>m.text.length));
+ const shortRate=mine.filter(m=>m.text.length<18).length/Math.max(1,mine.length);
+ const questions=countHits(last,["؟","?","ليه","إزاي","امتى","فين"]);
+ const emotion=dominantEmotion(last);
+ const allEmotion=dominantEmotion(allText);
+ const avoid=countHits(last,groups.avoidance),certainty=countHits(last,groups.certainty),uncertainty=countHits(last,groups.uncertainty);
+ const shift=oldMine.length&&newMine.length?Math.round((newAvg-oldAvg)/Math.max(1,oldAvg)*100):null;
+ const tone=emotion.name;
+ $("overview").innerHTML=`
+ <div class="metric"><small>عدد الرسائل</small><b>${msgs.length}</b><small>من ${speakers.length} متحدث(ين)</small></div>
+ <div class="metric"><small>آخر متحدث</small><b>${esc(msgs[msgs.length-1].speaker)}</b><small>آخر ${Math.min(5,msgs.length)} رسائل في التقييم القريب</small></div>
+ <div class="metric"><small>النبرة الأوضح مؤخراً</small><b>${tone}</b><small>مؤشر لغوي وليس حكماً على الشعور الحقيقي</small></div>
+ <div class="metric"><small>متوسط طول رسائله</small><b>${Math.round(avgLen)} حرف</b><small>لا يكفي وحده للحكم على الاهتمام</small></div>`;
+ const emotionRows=Object.entries(emotion.all).map(([k,v])=>`<div class="box"><div>${k} <span class="pill">${v?"ظهر في النص":"لم يظهر بوضوح"}</span></div><div class="bar"><span style="width:${Math.min(100,v*28)}%"></span></div></div>`).join("");
+ $("emotions").innerHTML=`<p class="muted">في الجزء الأخير من المحادثة، أقوى إشارة لغوية هي: <b>${tone}</b>.</p>${emotionRows}<p class="hint">الكلمات قد تُستخدم بهزار أو سخرية أو في سياق مختلف؛ لذلك لا نعتبرها قياساً نفسياً.</p>`;
+ let behavior=[];
+ if(shift!==null) behavior.push(shift<-25?"رسائله أصبحت أقصر بوضوح مقارنة ببداية الجزء المتاح.":shift>25?"رسائله أصبحت أطول مقارنة بالبداية.":"طول رسائله قريب من مستواه السابق.");
+ behavior.push(shortRate>.6?"نسبة كبيرة من ردوده قصيرة.":"معظم ردوده ليست قصيرة جداً.");
+ if(avoid)behavior.push("ظهرت تعبيرات قد تشير إلى تأجيل الموضوع أو تجنّب الخوض فيه.");
+ if(questions)behavior.push("هناك أسئلة أو طلبات توضيح في الجزء الأخير.");
+ if(!behavior.length)behavior.push("لا توجد تغيّرات قوية يمكن استنتاجها من النص الحالي.");
+ $("behavior").innerHTML=behavior.map(x=>`<div class="box">• ${x}</div>`).join("");
+ let possibilities=[];
+ const lastMsg=msgs[msgs.length-1].text;
+ if(lastMsg.includes("؟")||lastMsg.includes("?")||/ليه|إزاي|فين|امتى/.test(lastMsg))possibilities.push("قد يرد بتوضيح أو إجابة مباشرة عن السؤال.");
+ if(avoid||/مشغول|بعدين|عادي/.test(last))possibilities.push("قد يكرر أنه مشغول أو يقترح تأجيل الكلام.");
+ if(emotion.name==="غضب")possibilities.push("قد يطلب إنهاء النقاش أو تهدئة نبرته.");
+ if(emotion.name==="قلق")possibilities.push("قد يطلب طمأنة أو يشرح سبب قلقه.");
+ if(emotion.name==="ودّ"||emotion.name==="إيجابية")possibilities.push("قد يستمر في نبرة ودّية أو يرد بإيجابية.");
+ if(!possibilities.length)possibilities.push("المعلومات غير كافية لترجيح رد محدد؛ قد يكون الرد سؤالاً أو إجابة قصيرة مرتبطة بآخر نقطة.");
+ $("prediction").innerHTML=`<div class="pill">توقع منخفض الثقة</div>${possibilities.slice(0,2).map(x=>`<div class="box">${x}</div>`).join("")}<p class="hint">ده توقع لنوع الرد المحتمل، مش نص الرسالة القادمة حرفياً. الثقة منخفضة لأننا لا نعرف ظروف الشخص أو سياق المحادثة خارج الشات.</p>`;
+ let signals=[];
+ if(avoid)signals.push("لغة تأجيل/تجنّب ظهرت في آخر الرسائل.");
+ if(uncertainty)signals.push("تعبيرات تردد أو عدم يقين.");
+ if(certainty)signals.push("تعبيرات تأكيد قوية.");
+ if(shortRate>.6)signals.push("ردود قصيرة متكررة من المتحدث الأخير.");
+ if(!signals.length)signals.push("لا توجد إشارات لغوية بارزة من القواعد البسيطة الحالية.");
+ $("signals").innerHTML=signals.map(x=>`<div class="box">• ${x}</div>`).join("");
+ $("results").style.display="block";
+ $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("analyze").addEventListener("click",analyze);
+$("sample").addEventListener("click",()=>{$("chat").value=sample;analyze()});
+$("clear").addEventListener("click",()=>{$("chat").value="";$("results").style.display="none"});
+</script>
+</body>
+</html>
