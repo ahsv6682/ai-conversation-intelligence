@@ -1,2 +1,43 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=chat-analysis.html"><title>VoiceShift AI</title><script>location.replace(new URL("chat-analysis.html",location.href).href);</script></head><body><p>جاري فتح VoiceShift AI… <a href="chat-analysis.html">اضغط هنا</a></p></body></html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account Desk — إدارة الحسابات</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef2ff;background:#0b1020}*{box-sizing:border-box}
+body{margin:0;padding:24px}.wrap{max-width:900px;margin:auto}.card{background:#151d33;border:1px solid #293653;border-radius:18px;padding:20px;margin:16px 0}
+h1{margin:0 0 8px}p,.muted{color:#aab6d0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+input,select,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #3b4b6d;background:#0e1629;color:#fff;width:100%}
+button{background:#6578f5;border:0;font-weight:700;cursor:pointer}button.secondary{background:#263653}button.danger{background:#a83d55}
+label{display:block;margin:8px 0;color:#cbd5e1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{width:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:12px;border-bottom:1px solid #293653;vertical-align:top}td small{color:#aab6d0}
+.badge{padding:4px 9px;border-radius:20px;background:#263653} @media(max-width:600px){body{padding:12px}.tablebox{overflow:auto}}
+</style></head>
+<body><main class="wrap">
+<h1>Account Desk</h1><p>لوحة بسيطة لتنظيم الحسابات التي تضيفها يدويًا. البيانات محفوظة محليًا في هذا المتصفح فقط.</p>
+<section class="card"><h2>إضافة حساب</h2>
+<div class="grid">
+<label>اسم المستخدم<input id="username" maxlength="40" placeholder="username"></label>
+<label>البريد (اختياري)<input id="email" type="email" placeholder="name@example.com"></label>
+<label>الحالة<select id="status"><option>يحتاج تحقق</option><option>نشط</option><option>موقوف</option></select></label>
+<label>ملاحظات<input id="notes" maxlength="160" placeholder="ملاحظات غير حساسة"></label>
+</div><div class="actions"><button id="add">إضافة</button><button class="secondary" id="export">تصدير نسخة JSON</button><button class="secondary" id="importBtn">استيراد JSON</button><input id="file" type="file" accept="application/json" hidden></div>
+<p class="muted">لا تحفظ كلمات المرور أو رموز التحقق هنا. لا توجد أي عملية اتصال بإنستجرام أو إنشاء حسابات تلقائيًا.</p></section>
+<section class="card"><div class="grid"><div><h2>الحسابات</h2><p id="count">0 حساب</p></div><label>بحث<input id="search" placeholder="ابحث باسم المستخدم أو البريد"></label></div>
+<div class="tablebox"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الحالة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></main>
+<script>
+const KEY='account-desk-v1';let accounts=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(accounts));render()}
+function el(id){return document.getElementById(id)}
+function render(){const q=el('search').value.toLowerCase();const list=accounts.filter(a=>(a.username+' '+a.email).toLowerCase().includes(q));el('count').textContent=accounts.length+' حساب';el('rows').innerHTML=list.map(a=>'<tr><td><strong>'+esc(a.username)+'</strong></td><td>'+esc(a.email||'—')+'</td><td><span class="badge">'+esc(a.status)+'</span></td><td><small>'+esc(a.notes||'—')+'</small></td><td><button class="danger" data-id="'+a.id+'">حذف</button></td></tr>').join('')||'<tr><td colspan="5">لا توجد حسابات بعد.</td></tr>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+el('add').onclick=()=>{const username=el('username').value.trim();if(!username){alert('اكتب اسم المستخدم');return}accounts.push({id:crypto.randomUUID(),username,email:el('email').value.trim(),status:el('status').value,notes:el('notes').value.trim()});['username','email','notes'].forEach(x=>el(x).value='');save()};
+el('rows').onclick=e=>{const b=e.target.closest('button[data-id]');if(b&&confirm('حذف هذا السجل؟')){accounts=accounts.filter(a=>a.id!==b.dataset.id);save()}};
+el('search').oninput=render;
+el('export').onclick=()=>{const blob=new Blob([JSON.stringify(accounts,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='account-desk-backup.json';a.click();URL.revokeObjectURL(a.href)};
+el('importBtn').onclick=()=>el('file').click();
+el('file').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data)||!data.every(a=>a&&typeof a.username==='string'))throw Error();accounts=data.map(a=>({id:a.id||crypto.randomUUID(),username:a.username,email:String(a.email||''),status:String(a.status||'يحتاج تحقق'),notes:String(a.notes||'')}));save();alert('تم الاستيراد')}catch{alert('ملف غير صالح')}e.target.value=''};
+render();
+</script></body></html>
