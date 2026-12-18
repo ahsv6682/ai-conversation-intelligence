@@ -21,7 +21,13 @@ label{display:block;font-weight:700;margin-bottom:9px}textarea{width:100%;min-he
 <p>تحليل محلي للمشاعر الظاهرة في الكلام، وتغيّر أسلوب كل متحدث، مع سيناريوهات محتملة للرد القادم.</p>
 </header>
 <section class="card">
-<label for="chat">الصق المحادثة هنا</label>
+<label for="waFile">استيراد محادثة واتساب</label>
+<input id="waFile" type="file" accept=".txt,text/plain" style="display:block;width:100%;padding:12px;background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:12px">
+<div class="hint">من واتساب: افتح المحادثة ← القائمة ⋮ أو اسم جهة الاتصال ← تصدير الدردشة ← بدون وسائط، ثم اختر ملف TXT هنا. الاستيراد يتم داخل جهازك فقط.</div>
+<div id="importStatus" class="hint" aria-live="polite">لم يتم اختيار ملف بعد.</div>
+</section>
+<section class="card">
+<label for="chat">أو الصق المحادثة هنا</label>
 <textarea id="chat" placeholder="أنا: عامل إيه؟&#10;سارة: الحمد لله، بس يومي كان طويل&#10;أنا: حابب تحكي؟&#10;سارة: ممكن بعدين، محتاجة أرتاح شوية"></textarea>
 <div class="row">
 <button class="primary" id="analyze">حلّل المحادثة كاملة</button>
@@ -119,6 +125,35 @@ function analyze(){
  $("signals").innerHTML=signals.map(x=>renderBox(x,"caution")).join("");
  $("results").style.display="block";$("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function parseWhatsAppExport(raw){
+ const lines=raw.replace(/^\\uFEFF/,"").split(/\\r?\\n/);
+ const start=/^(?:\\[([^\\]]+)\\]|(\\d{1,4}[\\/.-]\\d{1,2}[\\/.-]\\d{1,4},?\\s+\\d{1,2}:\\d{2}(?:\\s*[APap][Mm])?))\\s*(?:-\\s*)?(.*)$/;
+ const out=[];let current=null;
+ for(const line of lines){
+  const m=line.match(start);
+  if(m){
+   if(current)out.push(current);
+   let body=(m[3]||"").trim();
+   if(/^تم تشفير هذه الدردشة|^Messages and calls are end-to-end encrypted/i.test(body))continue;
+   const sep=body.match(/^([^:：]{1,60})[:：]\\s*([\\s\\S]*)$/);
+   if(sep)current={speaker:sep[1].trim(),text:sep[2].trim()};
+   else current={speaker:"إشعار واتساب",text:body};
+  }else if(current&&line.trim()){current.text+="\\n"+line.trim();}
+ }
+ if(current)out.push(current);
+ return out.filter(x=>x.text&&!/^(?:<Media omitted>|\\(file attached\\)|تم حذف هذه الرسالة|This message was deleted)$/i.test(x.text.trim())).map(x=>x.speaker+": "+x.text);
+}
+$("waFile").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.name.toLowerCase().endsWith(".txt")){$("importStatus").textContent="اختار ملف TXT صادر من واتساب.";return;}
+ try{
+  const raw=await file.text();const rows=parseWhatsAppExport(raw);
+  if(rows.length<2){$("importStatus").textContent="لم أتعرف على رسائل كافية. صدّر الدردشة بصيغة TXT ومن غير وسائط.";return;}
+  $("chat").value=rows.join("\\n");
+  $("importStatus").textContent="تم استيراد "+rows.length+" رسالة من الملف: "+file.name+". راجع أسماء المتحدثين ثم اضغط «حلّل المحادثة كاملة».";
+  $("results").style.display="none";
+ }catch(err){$("importStatus").textContent="تعذر قراءة الملف. جرّب تصدير الدردشة مرة أخرى.";}
+});
 $("analyze").addEventListener("click",analyze);
 $("sample").addEventListener("click",()=>{$("chat").value=sample;analyze();});
 $("clear").addEventListener("click",()=>{$("chat").value="";$("results").style.display="none";});
